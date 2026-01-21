@@ -1,10 +1,10 @@
 # Daily Repo Trending
 
-A simple Python bot that sends daily GitHub trending repositories to Telegram.
+A Python bot that sends daily GitHub trending repositories to a Telegram channel, filtered for vibe coding topics.
 
 ## Project Purpose
 
-Get notified about trending GitHub repositories to discover new tools, libraries, and projects for vibe coding.
+Discover trending GitHub repos relevant to AI-assisted coding (LLMs, agents, developer tools, CLI tools) delivered daily to Telegram.
 
 ## Tech Stack
 
@@ -15,81 +15,91 @@ Get notified about trending GitHub repositories to discover new tools, libraries
 | Scraping | BeautifulSoup4 |
 | Scheduler | GitHub Actions (cron) |
 | Notifications | Telegram Bot API |
+| Config | python-dotenv |
 
 ## Project Structure
 
 ```
 daily-repo-trending/
 ├── src/
-│   ├── main.py        # Entry point - orchestrates fetching and sending
-│   ├── github.py      # Scrapes GitHub trending page
-│   └── telegram.py    # Sends messages via Telegram Bot API
-├── .github/
-│   └── workflows/
-│       └── daily.yml  # GitHub Actions workflow (runs daily at 8 AM UTC)
-├── requirements.txt   # Python dependencies
-├── .env.example       # Example environment variables
-└── .gitignore
+│   ├── main.py        # Entry point, orchestration, config
+│   ├── github.py      # GitHub trending scraper + API enrichment
+│   └── telegram.py    # Telegram Bot API, message formatting
+├── .github/workflows/
+│   └── daily.yml      # Scheduled workflow (7 AM Singapore)
+├── .claude/docs/      # Additional documentation
+├── requirements.txt
+└── .env.example
 ```
 
-## Setup
+## Key Files
 
-### 1. Create Telegram Bot
-1. Message @BotFather on Telegram
-2. Send `/newbot` and follow prompts
-3. Save the bot token
-
-### 2. Get Chat ID
-1. Start a chat with your bot
-2. Send any message
-3. Visit `https://api.telegram.org/bot<TOKEN>/getUpdates`
-4. Find your chat ID in the response
-
-### 3. Local Development
-```bash
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Create .env file
-cp .env.example .env
-# Edit .env with your bot token and chat ID
-
-# Run
-python src/main.py
-```
-
-### 4. Deploy to GitHub Actions
-1. Push this repo to GitHub
-2. Go to Settings > Secrets and variables > Actions
-3. Add secrets:
-   - `TELEGRAM_BOT_TOKEN`: Your bot token
-   - `TELEGRAM_CHAT_ID`: Your chat ID (759449989)
-4. The workflow runs daily at 8 AM UTC
-5. You can also trigger manually from the Actions tab
-
-## Customization
-
-### Change schedule time
-Edit `.github/workflows/daily.yml`:
-```yaml
-schedule:
-  - cron: '0 8 * * *'  # 8 AM UTC
-```
-
-### Filter by language
-Edit `src/main.py` to change which languages to track:
-```python
-VIBE_CODING_LANGUAGES = ["python", "typescript", "javascript"]
-```
+| File | Purpose |
+|------|---------|
+| `src/main.py:10-18` | Configuration: VIBE_CODING_TOPICS filter list |
+| `src/main.py:21` | `main()` entry point |
+| `src/github.py:6-13` | `TrendingRepo` dataclass definition |
+| `src/github.py:16` | `fetch_trending_repos()` scrapes GitHub trending |
+| `src/github.py:75` | `fetch_repo_details()` enriches via GitHub API |
+| `src/telegram.py:4` | `send_message()` sends to Telegram |
+| `src/telegram.py:35` | Message formatting functions |
 
 ## Essential Commands
 
 ```bash
-python src/main.py          # Run the bot manually
-python src/github.py        # Test GitHub scraper
-python src/telegram.py      # Test message formatting
+python3 src/main.py      # Run bot manually
+python3 src/github.py    # Test GitHub scraper
+python3 src/telegram.py  # Test message formatting
 ```
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `TELEGRAM_BOT_TOKEN` | Bot token from @BotFather |
+| `TELEGRAM_CHAT_ID` | Channel username (e.g., `@DailyTrendingRepo`) |
+
+For local dev: copy `.env.example` to `.env` and fill in values.
+For production: set as GitHub Actions secrets.
+
+## Configuration
+
+### Vibe Coding Topics Filter
+Edit `src/main.py:10-18`:
+```python
+VIBE_CODING_TOPICS = [
+    "llm", "ai-agent", "code-generation", "developer-tools",
+    "cli", "openai", "anthropic", "langchain", "mcp",
+    "rag", "ai-coding-assistant", "generative-ai",
+]
+```
+
+### Schedule Time
+Edit `.github/workflows/daily.yml:6`:
+```yaml
+cron: '0 23 * * *'  # 7 AM Singapore (UTC+8)
+```
+
+## Data Flow
+
+1. Scrape GitHub trending page
+2. Enrich each repo via GitHub API (topics, age, README)
+3. Filter repos matching vibe coding topics
+4. Sort by star velocity (stars gained today)
+5. Send top 5 as separate Telegram messages
+
+## Adding Features or fixing bugs
+
+**IMPORTANT**: When you work on a new feature or bug, create a git branch first. Then work on changes in that branch fo
+
+1. New data field: Add to `TrendingRepo` dataclass (`src/github.py:6-13`)
+2. New scraping: Modify `fetch_trending_repos()` (`src/github.py:16`)
+3. New API data: Modify `fetch_repo_details()` (`src/github.py:75`)
+4. New message format: Modify formatting functions (`src/telegram.py:35`)
+5. New config: Add constants to `src/main.py` top section
+
+## Additional Documentation
+
+| Topic | File |
+|-------|------|
+| Architectural patterns & conventions | `.claude/docs/architectural_patterns.md` |
