@@ -8,7 +8,7 @@ Every morning at 7:00 (Singapore time), a GitHub Action reads [GitHub Trending](
 - At least 50 new stars today.
 - Repositories younger than five years.
 
-Each message gives the name, the description, the stars gained today, the language and the age of the repository.
+Each message gives the repository with its link, up to three of its topics, its age, its stars, the stars gained today and a one-line summary of its README.
 
 ## Run it
 
